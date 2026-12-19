@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <script src="assets/data/state-boot.js?v=20261219dbretry1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#071115">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/brand/omnifish-machina-small.png">
+  <link rel="apple-touch-icon" href="assets/brand/omnifish-machina-small.png">
+  <title data-i18n="documentTitle">行商浪人喵喵工具</title>
+  <script>
+    (function () {
+      try {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var raw = sessionStorage.getItem("koronus:page-turn");
+        if (!raw) return;
+        var flag = JSON.parse(raw);
+        if (!flag || Date.now() - Number(flag.at || 0) > 5000) return;
+        document.documentElement.dataset.navDirection = flag.direction === "back" ? "back" : "forward";
+        document.documentElement.classList.add("page-entering-armed");
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=20261219siren4">
+  <link rel="stylesheet" href="colony.css?v=20261216flush">
+  <link rel="stylesheet" href="trainer.css?v=20261219misc1">
+  <link rel="stylesheet" href="transitions.css?v=20261220escfix1">
+</head>
+<body>
+  <div id="app">
+    <main class="map-stage" id="mapStage">
+      <canvas id="mapCanvas" data-i18n-aria="canvasAria" aria-label="科罗努斯扩区互动地图，可拖动平移、滚轮缩放、点击星系查看详情，双击进入星系内部"></canvas>
+
+      <button class="sidebar-reopen icon-button" id="sidebarReopen" type="button" data-i18n-aria="openMenu" data-i18n-title="menu" aria-label="打开星域菜单" title="星域菜单">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+
+      <aside class="panel sidebar" id="sidebar" data-i18n-aria="systemBrowser" aria-label="星系浏览器">
+        <div class="sidebar-brand">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 4 38 20 54 14 46 30 60 34 44 39 49 55 35 46 29 60 25 44 10 50 18 35 4 30 20 25 15 10 29 19Z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            <circle cx="32" cy="32" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M32 21v22M21 32h22" stroke="currentColor" stroke-width="1"/>
+          </svg>
+          <div>
+            <h1 data-i18n="sectorName">科罗努斯扩区</h1>
+          </div>
+        </div>
+        <div class="panel-heading">
+          <div class="sidebar-heading-actions">
+            <div class="language-switch language-switch-head" role="group" data-i18n-aria="displayLanguage" aria-label="显示语言">
+              <button class="language-button active" type="button" data-language="zh" aria-pressed="true">中文</button>
+              <button class="language-button" type="button" data-language="en" aria-pressed="false">English</button>
+              <button class="language-button" type="button" data-language="both" aria-pressed="false">中英</button>
+            </div>
+            <button class="icon-button" id="fullscreenButton" type="button" data-i18n-aria="toggleFullscreen" data-i18n-title="fullscreen" aria-label="切换全屏" title="全屏">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg>
+            </button>
+            <button class="icon-button" id="panelToggle" type="button" data-i18n-aria="closeMenu" data-i18n-title="collapseMenu" aria-label="关闭星域菜单" title="收起菜单">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+        </div>
+        <label class="search-box" for="searchInput">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+          <input id="searchInput" type="search" data-i18n-placeholder="searchSystems" placeholder="从星系到装备都能搜……" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <div class="list-caption">
+          <span data-i18n="availableSystems">可用星系</span>
+          <span id="visibleCount">0 / 0</span>
+        </div>
+        <div class="system-list" id="systemList" role="list"></div>
+        <div class="quick-button-row">
+          <a class="merchant-quick-button catalog-quick-button" href="catalog.html" data-i18n-title="catalog" title="装备图鉴">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 9h16M9 4v16"/><path d="M12.5 13.5 14 15l2-2.5"/></svg>
+            <span data-i18n="catalog">装备图鉴</span>
+          </a>
+          <button class="merchant-quick-button" id="merchantQuickOpen" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1-5H5ZM5 9v11h14V9M9 20v-6h6v6"/><path d="M4 9a3 3 0 0 1 5-2 3 3 0 0 1 6 0 3 3 0 0 1 5 2"/></svg>
+            <span>商人</span>
+          </button>
+          <a class="merchant-quick-button quest-journal-quick" href="quests.html" data-i18n-title="questJournal" title="任务日志" aria-label="任务日志">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-4-7 4Z"/><path d="M8 8h8M8 12h6"/></svg>
+            <span>任务日志</span>
+          </a>
+          <a class="merchant-quick-button companion-story-quick" href="romance.html?v=20261209zh3" title="队友剧情 · 感情线" aria-label="队友剧情">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.5-7 9-7 9Z"/></svg>
+            <span>队友剧情</span>
+          </a>
+          <a class="merchant-quick-button achievement-quick" href="achievements.html" data-i18n-title="achievementsTitle" title="成就助手 · 读档查进度" aria-label="成就助手">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3"/><path d="M12 14v3M9 21h6M10 17h4"/></svg>
+            <span data-i18n="achievements">成就助手</span>
+          </a>
+          <button class="merchant-quick-button build-links-button" id="buildLinksButton" type="button"
+                  aria-haspopup="menu" aria-expanded="false" aria-controls="buildLinksPopover" title="加点攻略">
+            <span>加点build</span>
+          </button>
+          <div class="build-links-popover" id="buildLinksPopover" role="menu" aria-label="加点攻略" hidden>
+            <button class="build-link build-link-tool" type="button" role="menuitem" data-batch-search-open>装备批量检索</button>
+            <a class="build-link" role="menuitem" href="https://docs.qq.com/sheet/DS2tXeEVyVnRjeUdx" target="_blank" rel="noopener noreferrer">圣能刀锋战术</a>
+            <a class="build-link" role="menuitem" href="https://www.bilibili.com/video/BV1HVyHYSErR" target="_blank" rel="noopener noreferrer">控心刀锋刺客</a>
+            <a class="build-link" role="menuitem" href="https://docs.qq.com/sheet/DS0p6d0p2aVRPTEJh" target="_blank" rel="noopener noreferrer">炎术行刑</a>
+            <a class="build-link" role="menuitem" href="https://docs.qq.com/sheet/DS3FXSXNDTFV0ZWJW" target="_blank" rel="noopener noreferrer">狂信先锋</a>
+            <a class="build-link" role="menuitem" href="https://docs.qq.com/sheet/DS1ZsV2hYdFB6SUNW" target="_blank" rel="noopener noreferrer">阿贝拉德</a>
+            <a class="build-link" role="menuitem" href="https://docs.qq.com/sheet/DS0x5bFZhYWNQWktM" target="_blank" rel="noopener noreferrer">伊奥贡</a>
+            <a class="build-link" role="menuitem" href="https://docs.qq.com/sheet/DS2Z5YVVyQ21NZ2ho" target="_blank" rel="noopener noreferrer">DLC3 主角+队友 BD 玩法简介和自动加点代码</a>
+            <a class="build-link build-link-more" role="menuitem" href="https://space.bilibili.com/317176237" target="_blank" rel="noopener noreferrer">更多请看 B 站主页</a>
+          </div>
+          <a class="merchant-quick-button nexus-mod-quick" href="https://www.nexusmods.com/games/warhammer40kroguetrader/mods?sort=endorsements" target="_blank" rel="noopener noreferrer" title="N网 Nexus Mods" aria-label="N网 Nexus Mods">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v7H3V3h7"/></svg>
+            <span>N网nexus mod</span>
+          </a>
+          <button class="merchant-quick-button colony-quick-button" id="colonyQuickOpen" type="button"
+                  data-i18n-title="colonyQuick" title="殖民地" aria-label="殖民地">
+            <span data-i18n="colonyQuick">殖民地</span>
+          </button>
+          <button class="merchant-quick-button trainer-quick-button" id="trainerQuickOpen" type="button"
+                  data-i18n-title="trainer" title="修改器" aria-label="修改器">
+            <span data-i18n="trainer">修改器</span>
+          </button>
+        </div>
+        <div class="sidebar-resizer" id="sectorSidebarResizer" role="separator"
+             aria-orientation="vertical" aria-label="调整侧边栏宽度" tabindex="0"></div>
+      </aside>
+
+      <div class="zoom-toolbar" data-i18n-aria="zoomControls" aria-label="缩放控制">
+        <button id="zoomIn" type="button" data-i18n-aria="zoomIn" aria-label="放大">+</button>
+        <button id="zoomOut" type="button" data-i18n-aria="zoomOut" aria-label="缩小">−</button>
+        <span></span>
+        <button id="fitButton" type="button" data-i18n-aria="fitView" data-i18n-title="resetView" aria-label="重置地图视图" title="重置视图">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+
+      <div class="map-toolbar" data-i18n-aria="mapDisplayOptions" aria-label="地图显示选项">
+        <div class="filter-anchor">
+          <button class="tool-button" id="filterToggle" type="button" aria-expanded="false" aria-controls="filterPopover"
+                  data-i18n-title="dlcFilter" data-i18n-aria="dlcFilter" aria-label="DLC 筛选" title="DLC 筛选">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8Z"/></svg>
+            <span data-i18n="filterLabel">筛选</span>
+          </button>
+          <div class="filter-popover" id="filterPopover" hidden>
+            <div class="filter-row" data-i18n-aria="dlcFilter" aria-label="DLC 筛选">
+              <button class="filter-chip active" type="button" data-dlc="base" data-i18n="baseContent">本体</button>
+              <button class="filter-chip active" type="button" data-dlc="DLC1">DLC1</button>
+              <button class="filter-chip active" type="button" data-dlc="DLC2">DLC2</button>
+              <button class="filter-chip active" type="button" data-dlc="DLC3">DLC3</button>
+              <button class="filter-chip active" type="button" data-dlc="DLC4">DLC4</button>
+              <button class="filter-chip" id="favoritesFilter" type="button" aria-pressed="false">☆ 收藏</button>
+            </div>
+            <div class="filter-row filter-row--capabilities" data-i18n-aria="systemTraits" aria-label="系统能力">
+              <button class="filter-chip" type="button" data-capability="investigate" aria-pressed="false" data-i18n="filterInvestigate">可调查</button>
+              <button class="filter-chip" type="button" data-capability="landing" aria-pressed="false" data-i18n="filterLanding">可降落</button>
+              <button class="filter-chip" type="button" data-capability="colony" aria-pressed="false" data-i18n="filterColony">殖民地</button>
+              <button class="filter-chip" type="button" data-capability="spacebattle" aria-pressed="false" data-i18n="filterSpaceBattle">有海战</button>
+              <button class="filter-chip" type="button" data-capability="storytree" aria-pressed="false" data-i18n="filterStoryTree">有剧情树</button>
+            </div>
+            <div class="filter-row">
+              <button class="filter-chip active" id="exploredFilter" type="button" aria-pressed="true" data-i18n="filterExplored">标记为已探索</button>
+            </div>
+          </div>
+        </div>
+        <button class="tool-button active" id="routesToggle" type="button" aria-pressed="true" data-i18n-title="toggleRoutes" title="显示或隐藏航线">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18c6 0 1-12 10-12"/></svg>
+          <span data-i18n="routes">航线</span>
+        </button>
+        <button class="tool-button active" id="labelsToggle" type="button" aria-pressed="true" data-i18n-title="toggleLabels" title="显示或隐藏名称">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4Z"/></svg>
+          <span data-i18n="labels">名称</span>
+        </button>
+        <button class="tool-button" id="markerToggle" type="button" aria-pressed="false" data-i18n-title="resourceView" title="殖民地资源视图">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 5.6L20 9.3l-4.2 4.1 1 5.9L12 16.5 7.2 19.3l1-5.9L4 9.3l5.6-1.7Z"/></svg>
+          <span data-i18n="resourceView">殖民地资源视图</span>
+        </button>
+      </div>
+
+      <button class="tool-button story-tree-tool sector-story-tree" id="storyTreeFab" type="button" hidden
+              data-story-tree-fab data-story-tree-scope="sector" data-i18n-title="storyTree" title="剧情任务树" aria-label="剧情任务树">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="5" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="12" r="2.2"/>
+          <path d="M7.2 5H12a3 3 0 0 1 3 3v1.2M7.2 19H12a3 3 0 0 0 3-3v-1.2"/>
+        </svg>
+        <span data-i18n="storyTree">剧情任务树</span>
+      </button>
+
+      <div class="scale-readout" id="scaleReadout">100%</div>
+
+
+      <aside class="panel detail-panel" id="detailPanel" data-i18n-aria="systemDetails" aria-label="星系详情" hidden>
+        <button class="close-button" id="closeDetail" type="button" data-i18n-aria="closeDetails" aria-label="关闭详情">×</button>
+        <div class="detail-tags" id="detailTags"></div>
+        <div class="detail-title-row">
+          <h2 id="detailName"></h2>
+          <button id="openColonySelected" type="button" hidden>殖民地管理</button>
+          <button id="markExploredSelected" type="button" hidden>标记为已探索</button>
+          <input id="exploredColorSelected" type="color" value="#2447c9" hidden aria-label="已探索颜色" title="已探索颜色">
+        </div>
+        <div class="system-bodies" id="systemBodies" aria-label="星系内星球与异常现象" hidden></div>
+        <div class="system-note-box" id="systemNoteBox" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" data-placeholder="点击输入笔记，可直接粘贴图片…"></div>
+        <div class="system-resource-summary" id="systemResourceSummary" aria-label="星系资源统计"></div>
+        <div class="detail-actions">
+          <button id="favoriteSelected" type="button" aria-pressed="false">☆ 收藏</button>
+        </div>
+        <div class="detail-source" id="detailSource"></div>
+      </aside>
+
+      <aside class="panel resource-panel" id="resourcePanel" aria-label="资源分布" hidden>
+        <button class="close-button" id="resourcePanelClose" type="button" aria-label="关闭">×</button>
+        <div class="eyebrow">RESOURCE DISTRIBUTION</div>
+        <h2 id="resourcePanelTitle">资源分布</h2>
+        <div class="resource-section-title">含该资源的星系 <span id="resourceSystemCount">0</span></div>
+        <div class="resource-systems" id="resourceSystems"></div>
+        <div class="resource-section-title">可产出该资源的殖民地项目 <span id="resourceProjectCount">0</span></div>
+        <div class="resource-projects" id="resourceProjects"></div>
+      </aside>
+
+      <div class="omnifish-block" id="omnifishBlock">
+        <button class="omnifish-badge" id="omnifishBadge" type="button"
+                aria-label="向欧姆鱼塞亚祈祷 / 驱赶欧姆鱼塞亚" title="向欧姆鱼塞亚祈祷">
+          <img src="assets/brand/rice-badge.png" alt="" draggable="false">
+        </button>
+        <button class="omnifish-slide" id="omnifishTrigger" type="button"
+                aria-label="行商浪人喵喵工具" aria-expanded="false" aria-controls="omnifishPopover">
+          <img src="assets/brand/omnifish-machina.png" alt="行商浪人喵喵工具" draggable="false">
+        </button>
+
+        <div class="omnifish-popover" id="omnifishPopover" role="dialog" aria-label="行商浪人喵喵工具" hidden data-no-text-edit>
+          <button class="omnifish-popover-close" id="omnifishClose" type="button" aria-label="关闭">×</button>
+
+          <div class="omnifish-row omnifish-head">
+            <img class="omnifish-avatar" src="assets/brand/avatar-cat.png" alt="火星猫猫教头像">
+            <span class="omnifish-author">火星猫猫教</span>
+          </div>
+
+          <div class="omnifish-row omnifish-desc">
+            <span class="omnifish-desc-line">行商浪人喵喵工具 由<a class="omnifish-link"
+              href="https://space.bilibili.com/317176237" target="_blank"
+              rel="noopener noreferrer">bilibili火星猫猫教</a>制作，</span>
+            <span class="omnifish-desc-line">疑问/建议/补充，请移步B站评论区反馈，</span>
+            <span class="omnifish-desc-line">可加Q群275647627（官群）或1025012980交流</span>
+            <span class="omnifish-desc-line">补充格式：地点点位+剧情分支/获取方法</span>
+          </div>
+
+          <div class="omnifish-row omnifish-roadmap">
+            <span class="omnifish-label">已实现功能</span>
+            <ul class="omnifish-feature-list">
+              <li>星系地图 + 星系内装备资源统计 + 殖民地资源视图+成就定位 √</li>
+              <li>全殖民地项目和发展事件 √</li>
+              <li>全地图储藏点 √ 全装备图鉴 √ 全商人图鉴 √</li>
+              <li>部分星系攻略人工细化，含解谜和剧情线索√</li>
+              <li>剧情任务分支树、恋爱线节点和选择（未人工细化）√</li>
+            </ul>
+            <span class="omnifish-label omnifish-label-next">预计未来功能：</span>
+            <ul class="omnifish-feature-list">
+              <li>全主义点数来源、全装备来源</li>
+            </ul>
+            <span class="omnifish-divider" aria-hidden="true"></span>
+            <span class="omnifish-desc-line">使用沉思者扫码，向欧姆鱼赛亚献上神圣的白饭，默念三遍遇到的BUG，并坚信它很快就会被修复</span>
+          </div>
+
+          <div class="omnifish-row omnifish-donate">
+            <img class="omnifish-qr" src="assets/brand/donate-qr.png?v=202612081755" alt="赞助收款码（微信 / 支付宝）">
+          </div>
+        </div>
+        <div class="mod-dock" id="modDock" hidden role="dialog" aria-label="mod 管理">
+          <div class="mod-dock-head">
+            <span>mod 管理</span>
+            <button class="settings-dock-close" id="modDockClose" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="mod-pinned">
+            <div class="mod-pinned-card">
+              <div class="mod-pinned-head">
+                <span class="mod-pinned-title">百宝袋 ToyBox<em class="mod-pinned-state" id="toyboxNote">未安装</em></span>
+                <label class="mod-switch-respec mod-switch-respec-head" title="打开百宝袋的重新训练从 0 级开始">
+                  <input type="checkbox" id="toyboxRespecZero">
+                  <span class="mod-switch-respec-track" aria-hidden="true"><span class="mod-switch-respec-thumb"></span></span>
+                  <span class="mod-switch-respec-text">洗点从 0 级开始</span>
+                </label>
+              </div>
+              <div class="mod-pinned-actions">
+                <button id="toyboxInstall" type="button">从 GitHub 安装</button>
+                <button id="ummHotkey" type="button">UMM 快捷键</button>
+              </div>
+              <div class="mod-progress" id="toyboxProgress" hidden>
+                <div class="mod-progress-track"><span class="mod-progress-fill" id="toyboxProgressFill"></span></div>
+                <span class="mod-progress-text" id="toyboxProgressText"></span>
+              </div>
+              <div class="settings-result" id="toyboxResult" hidden></div>
+            </div>
+            <div class="mod-pinned-row">
+              <div class="mod-pinned-card" id="changeOriginBox">
+                <div class="mod-pinned-head">
+                  <span class="mod-pinned-title">更改起源<em class="mod-pinned-state" id="changeOriginNote">未安装</em></span>
+                </div>
+                <div class="mod-pinned-actions mod-pinned-actions-single">
+                  <button id="changeOriginInstall" type="button">安装</button>
+                </div>
+                <div class="settings-result" id="changeOriginResult" hidden></div>
+              </div>
+              <div class="mod-pinned-card" id="autoBuilderBox">
+                <div class="mod-pinned-head">
+                  <span class="mod-pinned-title">角色自动构建<em class="mod-pinned-state" id="autoBuilderNote">未安装</em></span>
+                </div>
+                <div class="mod-pinned-actions mod-pinned-actions-single">
+                  <button id="autoBuilderInstall" type="button">安装</button>
+                </div>
+                <div class="settings-result" id="autoBuilderResult" hidden></div>
+              </div>
+              <div class="mod-pinned-card" id="twitchDropsBox">
+                <div class="mod-pinned-head">
+                  <span class="mod-pinned-title">领取 twitch 及预购奖励<em class="mod-pinned-state" id="twitchDropsNote">未安装</em></span>
+                </div>
+                <div class="mod-pinned-actions mod-pinned-actions-single">
+                  <button id="twitchDropsInstall" type="button">安装</button>
+                </div>
+                <div class="settings-result" id="twitchDropsResult" hidden></div>
+              </div>
+            </div>
+          </div>
+          <div class="mod-scroll">
+            <div class="mod-group">
+              <div class="mod-group-title">
+                <span>Unity Mod Manager</span>
+                <span class="mod-group-side">
+                  <em id="modUmmCount">0</em>
+                  <button class="mod-open" type="button" data-folder-kind="umm">打开目录</button>
+                </span>
+              </div>
+              <div class="mod-list" id="modListUmm"><p class="mod-empty">读取中…</p></div>
+            </div>
+            <div class="mod-group">
+              <div class="mod-group-title">
+                <span>原生 mod</span>
+                <span class="mod-group-side">
+                  <em id="modNativeCount">0</em>
+                  <button class="mod-open" type="button" data-folder-kind="native">打开目录</button>
+                </span>
+              </div>
+              <div class="mod-list" id="modListNative"><p class="mod-empty">读取中…</p></div>
+            </div>
+          </div>
+          <div class="mod-foot">
+            <div class="mod-foot-row">
+              <button id="installModButton" type="button">安装 mod…</button>
+              <button id="modRefresh" type="button">刷新</button>
+            </div>
+            <span class="mod-hint" id="modHint"></span>
+            <span class="mod-hint" id="modNote" hidden></span>
+            <span class="mod-hint" id="installModHint">也可以把 zip / 7z / rar 直接拖进窗口</span>
+            <input id="installModInput" type="file" accept=".zip,.7z,.rar" multiple hidden>
+            <div class="settings-result" id="installModResult" hidden></div>
+            <p class="mod-warn">若游戏更新后打不开游戏，可能是 mod 版本不适配，建议先把对应的 mod 关闭或卸载，再进游戏。</p>
+          </div>
+        </div>
+        <div class="settings-dock" id="settingsDock" hidden role="dialog" aria-label="设置">
+          <div class="settings-dock-head">
+            <img src="assets/brand/omnifish-machina-small.png" alt="" draggable="false">
+            <span>设置</span>
+            <button class="settings-dock-close" id="settingsClose" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="settings-intro">
+            <p><b>操作方式：</b>按住左上角科罗努斯扩区图标拖动窗口，左上角按键全屏，右上角 X 键关闭窗口。</p>
+            <p>光标悬停查看悬浮框，单击显示右侧框，双击进入星系。</p>
+            <p>打开弹窗或位于地图时，右键关弹窗或回退。地图右下角打开标点模式后，右键地图放置标识。</p>
+            <p>按 F2 进入编辑模式，可改动所有文本；剧情任务树功能里右键添加框体，左下角开启连线模式。所有修改自动保存，所有自定义内容均可导出。</p>
+            <span class="settings-intro-divider" role="separator"></span>
+            <p>默认使用自绘无边框窗口；只有自绘窗口打不开时，才在下面选 Edge 独立窗口或浏览器。</p>
+            <p>浏览器模式下打开目录、立绘写入游戏、管理 mod 不可用；自绘窗口和 Edge 独立窗口功能完整。</p>
+            <span class="settings-intro-divider" role="separator"></span>
+            <p>本互动地图为粉丝作品，素材版权归原公司所有，功能免费开放，仅接受来自用户的自愿赞助，用于覆盖开发成本，不构成对游戏素材或本项目内容的购买、许可或商业性使用。如相关权利人认为素材使用方式超出可接受范围，请通过Bilibili告知，我将及时移除相关内容。</p>
+          </div>
+          <div class="settings-grid">
+            <label class="settings-field">
+              <span>打开方式<em class="settings-field-note">，默认自绘无边框；备用方式下次启动生效</em></span>
+              <select id="settingOpenMode">
+                <option value="window">自绘窗口（无边框，默认）</option>
+                <option value="app">Edge 独立窗口（备用）</option>
+                <option value="browser">浏览器（备用）</option>
+              </select>
+            </label>
+            <label class="settings-field" id="settingZoomField">
+              <span>页面缩放<em class="settings-field-value" id="settingZoomValue">100%</em><em class="settings-field-note" id="settingZoomNote"></em></span>
+              <div class="settings-zoom-row">
+                <select id="settingZoomSelect" aria-label="页面缩放档位">
+                  <option value="50">50%</option>
+                  <option value="60">60%</option>
+                  <option value="70">70%</option>
+                  <option value="75">75%</option>
+                  <option value="80">80%</option>
+                  <option value="90">90%</option>
+                  <option value="100" selected>100%</option>
+                  <option value="110">110%</option>
+                  <option value="120">120%</option>
+                  <option value="125">125%</option>
+                  <option value="130">130%</option>
+                  <option value="140">140%</option>
+                  <option value="150">150%</option>
+                </select>
+                <input id="settingZoomInput" type="number" min="50" max="150" step="1" value="100" aria-label="自定义缩放百分比">
+              </div>
+            </label>
+            <label class="settings-field">
+              <span>字号</span>
+              <select id="settingFont">
+                <option value="0.92">小</option>
+                <option value="1" selected>标准</option>
+                <option value="1.1">大</option>
+                <option value="1.22">特大</option>
+              </select>
+            </label>
+            <label class="settings-field">
+              <span>启动时全屏沉浸<em class="settings-field-note">，下次打开生效</em></span>
+              <input class="settings-check" id="settingImmersive" type="checkbox">
+            </label>
+          </div>
+          <div class="settings-tools">
+            <button id="portraitCropButton" type="button">立绘裁剪（三张一次出）</button>
+          </div>
+          <div class="settings-folders">
+            <button type="button" data-folder-kind="saves">存档目录</button>
+            <button type="button" data-folder-kind="data">打开工具箱数据目录</button>
+          </div>
+          <div class="settings-io">
+            <button class="filter-chip" id="textExportAll" type="button" data-i18n="exportTexts" data-i18n-title="exportTextsTitle">导出文本</button>
+            <button class="filter-chip" id="textImportAll" type="button" data-i18n="importTexts" data-i18n-title="importTextsTitle">导入文本</button>
+          </div>
+          <p class="settings-datapath" id="settingsDataPath" hidden></p>
+        </div>
+      </div>
+
+      <div class="map-tooltip" id="mapTooltip" hidden></div>
+      <div class="toast" id="toast" role="status" hidden></div>
+      <div class="loading-screen" id="loadingScreen">
+        <div class="loading-emblem">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="8"/><path d="M32 4v56M4 32h56"/></svg>
+        </div>
+        <div class="eyebrow">ASTROGRAPHIC CARTOGRAPHY</div>
+        <div class="loading-title" data-i18n="loadingSector">正在展开科罗努斯星图</div>
+        <div class="loading-bar"><span></span></div>
+      </div>
+    </main>
+
+  </div>
+
+  <section class="location-view" id="locationView" aria-label="游戏内地点地图" hidden>
+    <main class="location-stage" id="locationStage">
+      <canvas id="locationCanvas" aria-label="可拖动和缩放的游戏内地点地图"></canvas>
+      <div class="map-tooltip location-hover-note" id="locationHoverNote" hidden></div>
+      <aside class="location-sidebar" aria-label="地点地图菜单">
+        <div class="location-sidebar-top">
+          <button class="location-back icon-button" id="locationBack" type="button" aria-label="返回">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span id="locationBackLabel">← 返回星域</span>
+          </button>
+          <div class="location-language" aria-label="显示语言">
+            <button class="language-button active" type="button" data-location-language="zh" aria-pressed="true">中文</button>
+            <button class="language-button" type="button" data-location-language="en" aria-pressed="false">English</button>
+            <button class="language-button" type="button" data-location-language="both" aria-pressed="false">中英</button>
+          </div>
+        </div>
+        <div class="location-title-wrap">
+          <div class="eyebrow" id="locationEyebrow">地点地图</div>
+          <div class="location-title-row">
+            <h1 id="locationTitle">地点地图</h1>
+          </div>
+          <div class="location-title-actions">
+            <button class="location-story-toggle" id="locationStoryLayer" type="button" aria-pressed="true" aria-label="剧情" title="剧情图层" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 5.8c2.9-1 5.4-1 8 .5v12.2c-2.6-1.5-5.1-1.5-8-.5Z"/>
+                <path d="M20 5.8c-2.9-1-5.4-1-8 .5v12.2c2.6-1.5 5.1-1.5 8-.5Z"/>
+                <path d="M12 6.3v12.2"/>
+              </svg>
+              <span id="locationStoryLayerLabel">剧情</span>
+            </button>
+            <div class="location-filter-anchor" id="locationFilterAnchor" hidden>
+              <button class="location-story-toggle location-filter-toggle" id="locationFilterToggle" type="button" aria-expanded="false"
+                      aria-controls="locationFilterPopover" aria-label="筛选" title="筛选">
+                <span id="locationFilterLabel">筛选</span>
+              </button>
+              <div class="location-filter-popover" id="locationFilterPopover" hidden>
+                <label class="location-filter-option"><input type="checkbox" data-location-filter="investigate" checked><span>有调查点</span></label>
+                <label class="location-filter-option"><input type="checkbox" data-location-filter="ally" checked><span>队友任务</span></label>
+                <label class="location-filter-option"><input type="checkbox" data-location-filter="plain" checked><span>什么也没有</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="location-meta" id="locationMeta"></div>
+        </div>
+        <div class="location-cache-pane" id="locationCachePane" hidden>
+          <div class="location-list-controls" id="locationListControls" hidden>
+            <label class="search-box location-search" for="locationSearch">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+              <input id="locationSearch" type="search" placeholder="搜索储藏点或物品…" autocomplete="off">
+            </label>
+            <div class="location-kinds" id="locationKinds" role="group" aria-label="地图标识筛选">
+              <label class="location-kind"><input type="checkbox" value="equipment" checked><span>装备</span></label>
+              <label class="location-kind"><input type="checkbox" value="misc" checked><span>杂项</span></label>
+              <label class="location-kind"><input type="checkbox" value="npc" checked><span>NPC</span></label>
+              <label class="location-kind"><input type="checkbox" value="banter" checked><span>闲聊</span></label>
+              <label class="location-kind"><input type="checkbox" value="enemy" checked><span>敌人</span></label>
+              <label class="location-kind"><input type="checkbox" value="door" checked><span>需检定</span></label>
+              <label class="location-kind"><input type="checkbox" value="mechanism" checked><span>机关</span></label>
+              <label class="location-kind"><input type="checkbox" value="trap" checked><span>陷阱</span></label>
+              <label class="location-kind"><input type="checkbox" value="entrance" checked><span>传送点</span></label>
+              <label class="location-kind"><input type="checkbox" value="hint" checked><span>提示</span></label>
+              <label class="location-kind"><input type="checkbox" value="achievement" checked><span>成就</span></label>
+            </div>
+          </div>
+          <div class="location-cache-list" id="locationCacheList" role="list" hidden></div>
+        </div>
+        <div class="location-split" id="locationSplit" role="separator"
+             aria-orientation="horizontal" aria-label="调整点位与地图列表的高度" tabindex="0" hidden></div>
+        <div class="location-cache-list location-nav-list" id="locationNavList" role="list" hidden></div>
+        <div class="sidebar-resizer location-sidebar-resizer" id="locationSidebarResizer" role="separator" aria-orientation="vertical" aria-label="调整侧边栏宽度" tabindex="0"></div>
+      </aside>
+      <button class="tool-button story-tree-tool location-story-tree" id="storyTreeFabLocation" type="button" hidden
+              data-story-tree-fab data-story-tree-scope="location" data-i18n-title="storyTree" title="剧情任务树" aria-label="剧情任务树">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="5" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="12" r="2.2"/>
+          <path d="M7.2 5H12a3 3 0 0 1 3 3v1.2M7.2 19H12a3 3 0 0 0 3-3v-1.2"/>
+        </svg>
+        <span data-i18n="storyTree">剧情任务树</span>
+      </button>
+      <div class="location-quick-toolbar" aria-label="地点地图工具栏">
+        <div class="location-difficulty" id="locationDifficulty" hidden>
+          <div class="location-difficulty-head">
+            <span id="locationDifficultyLabel">难度预览</span>
+            <strong id="locationDifficultyName">普通</strong>
+          </div>
+          <input id="locationDifficultyRange" type="range" min="0" max="7" step="1" value="2" aria-label="难度预览">
+          <div class="location-difficulty-foot">
+            <span id="locationDifficultyHint">拖动切换全局难度，数值按源码公式实时换算</span>
+            <span id="locationDifficultyMods"></span>
+          </div>
+        </div>
+        <button class="icon-button" id="locationFavoriteMap" type="button" aria-pressed="false" aria-label="收藏地图" title="收藏地图">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+        </button>
+        <button class="icon-button" id="locationMarkerToggle" type="button" aria-pressed="false" aria-label="标点模式" title="标点模式">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-6 6-11a6 6 0 1 0-12 0c0 5 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg>
+        </button>
+        <button class="icon-button" id="locationMerchantButton" type="button" aria-label="打开商人界面" title="商人">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1-5H5ZM5 9v11h14V9M9 20v-6h6v6"/><path d="M4 9a3 3 0 0 1 5-2 3 3 0 0 1 6 0 3 3 0 0 1 5 2"/></svg>
+        </button>
+      </div>
+      <div class="location-zoom zoom-toolbar" aria-label="地点地图缩放">
+        <button id="locationZoomIn" type="button" aria-label="放大">+</button>
+        <button id="locationZoomOut" type="button" aria-label="缩小">−</button>
+        <span></span>
+        <button id="locationFitButton" type="button" aria-label="重置地点地图视图">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="scale-readout location-scale" id="locationScaleReadout">100%</div>
+      <div class="interaction-hint location-hint" id="locationHint">拖动平移 · 滚轮缩放 · 点击点位</div>
+      <aside class="panel location-panel" id="locationPanel" aria-label="地点详情" hidden>
+        <button class="close-button" id="locationCloseDetail" type="button" aria-label="关闭详情">×</button>
+        <div class="eyebrow" id="locationDetailEyebrow">地点记录</div>
+        <div class="location-detail-heading">
+          <h2 id="locationDetailName"></h2>
+          <span class="location-title-count" id="locationDetailCount" hidden></span>
+        </div>
+        <div class="location-tags" id="locationDetailTags"></div>
+        <div id="locationDetailBody"></div>
+        <div class="detail-actions location-detail-actions">
+          <button id="locationFavorite" type="button" aria-pressed="false">☆ 收藏</button>
+          <button id="locationAnnotate" type="button">备注 / 图片</button>
+        </div>
+      </aside>
+      <div class="location-toast toast" id="locationToast" role="status" hidden></div>
+      <div class="map-context-menu" id="mapContextMenu" role="menu" aria-label="放置地图标识" hidden></div>
+      <div class="door-popover" id="doorPopover" role="dialog" aria-label="子区域内容" hidden>
+        <button class="door-popover-close" id="doorPopoverClose" type="button" aria-label="关闭">×</button>
+        <div class="door-popover-head">
+          <span class="door-popover-eyebrow" id="doorPopoverEyebrow">门后区域</span>
+          <h3 id="doorPopoverTitle"></h3>
+          <p class="door-popover-sub" id="doorPopoverSub"></p>
+          <p class="door-popover-side-note" id="doorPopoverNote" hidden></p>
+        </div>
+        <div class="door-popover-body" id="doorPopoverBody"></div>
+      </div>
+      <div class="loading-screen location-loading" id="locationLoading">
+        <div class="loading-emblem">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="8"/><path d="M32 4v56M4 32h56"/></svg>
+        </div>
+        <div class="eyebrow" id="locationLoadingEyebrow">星图测绘</div>
+        <div class="loading-title" id="locationLoadingTitle">正在展开地点地图</div>
+        <div class="loading-bar"><span></span></div>
+      </div>
+    </main>
+  </section>
+
+  <div class="map-choice-popover" id="mapChoice" hidden>
+    <section class="panel map-choice" role="dialog" aria-modal="false" aria-labelledby="mapChoiceTitle">
+      <div class="eyebrow" id="mapChoiceEyebrow">选择目的地</div>
+      <h2 id="mapChoiceTitle">选择地点地图</h2>
+      <div class="map-choice-list" id="mapChoiceList"></div>
+      <button class="location-action" id="mapChoiceClose" type="button">取消</button>
+    </section>
+  </div>
+
+  <div class="resource-view-popover" id="resourceViewPopover" hidden>
+    <section class="panel resource-view-card" role="dialog" aria-modal="false" aria-labelledby="resourceViewTitle">
+      <div class="resource-view-body">
+      <div class="eyebrow" data-i18n="resourceView">资源视图</div>
+      <h2 id="resourceViewTitle" data-i18n="resourceView">资源视图</h2>
+      <p class="resource-view-hint" id="resourceViewHint"></p>
+      <div class="resource-view-options" id="resourceViewOptions"></div>
+      <div class="resource-view-rule" role="separator"></div>
+      <div class="resource-view-group-title" data-i18n="cargoViewTitle">货物视图</div>
+      <div class="resource-view-options" id="cargoViewOptions"></div>
+      <label class="resource-view-marker">
+        <input type="checkbox" id="resourceMarkerToggle" />
+        <span data-i18n="resourceMarker">地图标点模式</span>
+      </label>
+      </div>
+    </section>
+  </div>
+
+  <div class="equipment-backdrop equipment-window" id="equipmentModal" hidden>
+    <section class="equipment-modal" role="dialog" aria-modal="true" aria-labelledby="equipmentName">
+      <button class="close-button" id="equipmentClose" type="button" aria-label="关闭装备详情">×</button>
+      <div class="equipment-card">
+        <header class="equipment-card-header">
+          <div class="equipment-title-block">
+            <h2 id="equipmentName"></h2>
+            <div class="equipment-tags" id="equipmentTags"></div>
+            <div class="equipment-subtitle" id="equipmentSubtitle"></div>
+          </div>
+          <div class="equipment-portrait" id="equipmentPortrait" aria-hidden="true"></div>
+        </header>
+        <div class="equipment-card-scroll">
+          <div class="equipment-primary" id="equipmentPrimary"></div>
+          <div class="equipment-metric-row" id="equipmentMetrics"></div>
+          <div class="equipment-attacks" id="equipmentAttacks"></div>
+          <div id="equipmentBody"></div>
+          <div id="equipmentOrigins"></div>
+        </div>
+        <div class="detail-actions equipment-actions">
+          <button id="equipmentFavorite" type="button" aria-pressed="false">☆ 收藏</button>
+          <button id="equipmentAnnotate" type="button">备注 / 图片</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="equipment-backdrop merchant-backdrop" id="merchantModal" hidden>
+    <section class="merchant-modal" role="dialog" aria-modal="true" aria-labelledby="merchantName">
+      <button class="close-button" id="merchantClose" type="button" aria-label="关闭商人界面">×</button>
+      <div class="merchant-modal-header">
+        <h2 id="merchantName">商人</h2>
+        <div id="merchantMeta"></div>
+      </div>
+      <div class="merchant-layout">
+        <aside class="merchant-sidebar">
+          <div class="merchant-section-label" id="merchantListLabel">商人列表</div>
+          <div class="merchant-list" id="merchantList" role="list"></div>
+          <div class="sidebar-resizer" id="merchantSidebarResizer" role="separator"
+               aria-orientation="vertical" aria-label="调整侧边栏宽度" tabindex="0"></div>
+        </aside>
+        <main class="merchant-content">
+          <div id="merchantGiftPanel" hidden></div>
+          <div id="merchantRequirements"></div>
+          <div class="merchant-section-label" id="merchantInventoryLabel">库存</div>
+          <div class="merchant-inventory-wrap" id="merchantInventory"></div>
+        </main>
+      </div>
+    </section>
+  </div>
+
+  <div class="language-gate" id="languageGate" hidden role="dialog" aria-modal="true"
+       aria-labelledby="languageGateTitle" aria-describedby="languageGateNoteZh languageGateNoteEn">
+    <section class="language-gate-card">
+      <p class="language-gate-kicker">FIRST LAUNCH · 首次打开</p>
+      <h2 id="languageGateTitle">选择显示语言 <span>Choose a display language</span></h2>
+      <div class="language-gate-notes">
+        <p id="languageGateNoteZh"><b>中文</b>：英文下，装备、星系等采用游戏内原文，剧情树、备注为AI汉化，可能不准确。</p>
+        <p id="languageGateNoteEn"><b>English</b>: In English mode, equipment and systems use the in-game original text; story trees and notes are AI-translated and may be inaccurate.</p>
+      </div>
+      <div class="language-gate-actions">
+        <button class="language-gate-button" type="button" data-language-prompt="zh" aria-pressed="false">
+          <span class="language-gate-button-main">中文</span>
+          <span class="language-gate-button-sub">Chinese</span>
+        </button>
+        <button class="language-gate-button" type="button" data-language-prompt="en" aria-pressed="false">
+          <span class="language-gate-button-main">English</span>
+          <span class="language-gate-button-sub">英文</span>
+        </button>
+        <button class="language-gate-button" type="button" data-language-prompt="both" aria-pressed="false">
+          <span class="language-gate-button-main">中英对照</span>
+          <span class="language-gate-button-sub">Bilingual</span>
+        </button>
+      </div>
+      <p class="language-gate-hint">选择后可随时在左上角切换。 / You can switch anytime from the top-left.</p>
+    </section>
+  </div>
+
+  <div id="colonyView" class="colony-view" hidden></div>
+
+  <script src="custom-texts.js?v=20261219ach118pins1"></script>
+  <script src="assets/data/custom-texts-en.js?v=20261219ringname"></script>
+  <script src="assets/data/koronus-map.js?v=20261216routes1"></script>
+  <script src="assets/data/koronus-location-data.js?v=20261219odina1"></script>
+  <script src="assets/data/archaeology-quest-chain.js?v=20261207arch7"></script>
+  <script src="assets/data/commorragh-worm-quest-chain.js?v=20261208worm2"></script>
+  <script src="assets/data/zarkov-power-quest-chain.js?v=20261208zk2"></script>
+  <script src="assets/data/skill-check-points.js?v=20261219ringname"></script>
+  <script src="assets/data/dlc4-processional-map.js?v=2026120621"></script>
+  <script src="assets/data/dlc4-story-layer.js?v=20261208petal3"></script>
+    <script src="assets/data/dlc4-revealed-names.js?v=2026120519"></script>
+  <script src="assets/data/koronus-story-tree-janus.js?v=20261212janus1"></script>
+    <script src="assets/data/koronus-story-tree-dargonus.js?v=20261218ceremony3"></script>
+  <script src="assets/data/koronus-story-tree-quetza.js?v=2026120817"></script>
+  <script src="assets/data/koronus-story-tree-zarkov.js?v=09267a8e"></script>
+  <script src="assets/data/koronus-story-trees.js?v=20261218heriokh"></script>
+  <script src="assets/data/koronus-story-trees-rykad.js?v=20261211eurac"></script>
+  <script src="assets/data/koronus-story-tree-dlc1.js?v=20261208dlc1"></script>
+  <script src="assets/data/koronus-story-tree-commorragh.js?v=202612032640"></script>
+  <script src="assets/data/koronus-story-tree-commorragh-party.js?v=2026120808"></script>
+  <script src="assets/data/koronus-story-tree-dlc4.js?v=2026120621"></script>
+  <script src="assets/data/koronus-story-tree-dlc4-quests.js?v=2026121610"></script>
+  <script src="assets/data/dlc4-story-tree-en.js?v=2026121610"></script>
+<script src="assets/data/koronus-story-tree-footfall.js?v=2026120805"></script>
+<script src="assets/data/koronus-story-tree-funeral.js?v=2026120805"></script>
+<script src="assets/data/koronus-story-tree-chorda.js?v=2026120805"></script>
+  <script src="assets/data/story-tree-museion-dargonus.js?v=98b5db23"></script>
+  <script src="assets/data/map-npcs.js?v=20261219ringname"></script>
+  <script src="assets/data/map-bookmarks.js?v=20261217grouped1"></script>
+  <script src="assets/data/npc-gifts.js?v=20261219ringname"></script>
+  <script src="assets/data/map-enemies.js?v=20261219ringname"></script>
+  <script src="assets/data/enemy-profiles.js?v=20261219ringname"></script>
+  <script src="assets/data/enemy-profiles-extra.js?v=202612071725"></script>
+  <script src="assets/data/ulfar-q2-profiles.js?v=20261295"></script>
+  <script src="assets/data/map-entrances.js?v=2026120812"></script>
+  <script src="assets/data/map-ship-exits.js?v=20261219ringname"></script>
+  <script src="assets/data/map-doors.js?v=20261219ringname"></script>
+  <script src="assets/data/colonies.js?v=20261215rewards"></script>
+  <script src="assets/data/colony-development-events.js?v=20261215rewards"></script>
+<script src="assets/data/colony-reward-details.js?v=20261215rewards"></script>
+  <script src="assets/data/merchant-data.js?v=20261211dupmerch"></script>
+  <script src="assets/data/reputation-gifts.js"></script>
+  <script src="assets/data/merchant-icons.js"></script>
+  <script src="assets/data/ability-icons.js"></script>
+  <script src="assets/data/glossary.js"></script>
+  <script src="assets/data/item-details.js?v=20261219ringname"></script>
+  <script src="assets/data/item-damage-types.js?v=2026120340"></script>
+  <script src="assets/data/item-armor-types.js?v=202612031"></script>
+  <script src="assets/data/equipment-catalog.js?v=20261219ringname"></script>
+  <script src="assets/data/item-name-overrides.js?v=2026120625"></script>
+  <script src="assets/data/resource-index.js?v=20261209"></script>
+  <script src="assets/data/item-rarity.js?v=2026120636"></script>
+  <script src="colony.js?v=20261220escfix1"></script>
+  <script src="assets/data/system-note-fixes.js?v=20261219fix4"></script>
+  <script src="assets/data/text-overrides.js?v=20261219ringname"></script>
+  <script>
+    // 先记下内置那份（新版官方文案都在这），后面再叠用户存档，
+    // 这样更新之后新加的官方文案自动生效，只有你亲手改过的句子以你为准。
+    window.KORONUS_BUILTIN = {
+      overrides: window.KORONUS_TEXT_OVERRIDES,
+      notes: window.KORONUS_SYSTEM_NOTES,
+      titles: window.KORONUS_MAP_TITLE_NOTES,
+      nav: window.KORONUS_NAV_LAYOUT_DEFAULT,
+      bundle: window.KORONUS_STORAGE_BUNDLE
+    };
+  </script>
+  <script>
+    // 用户存档里自己写的句子单独留一份，合并时它永远排最后（优先级最高），
+    // 不会被 custom-texts.js 之类的官方表盖掉。
+    window.KORONUS_USER_OVERRIDES = window.KORONUS_TEXT_OVERRIDES;
+    window.KORONUS_USER_NOTES = window.KORONUS_SYSTEM_NOTES;
+  </script>
+  <script>
+    (function () {
+      var builtin = window.KORONUS_BUILTIN || {};
+      function merge(base, extra) {
+        var out = {};
+        [base, extra].forEach(function (source) {
+          if (!source || typeof source !== "object") return;
+          Object.keys(source).forEach(function (key) { out[key] = source[key]; });
+        });
+        return out;
+      }
+      window.KORONUS_TEXT_OVERRIDES = merge(builtin.overrides, window.KORONUS_TEXT_OVERRIDES);
+      window.KORONUS_SYSTEM_NOTES = merge(builtin.notes, window.KORONUS_SYSTEM_NOTES);
+      window.KORONUS_MAP_TITLE_NOTES = merge(builtin.titles, window.KORONUS_MAP_TITLE_NOTES);
+      if (!window.KORONUS_NAV_LAYOUT_DEFAULT) window.KORONUS_NAV_LAYOUT_DEFAULT = builtin.nav || {};
+      var bundle = merge(builtin.bundle, window.KORONUS_STORAGE_BUNDLE);
+      window.KORONUS_STORAGE_BUNDLE = bundle;
+      // 换浏览器或清过缓存时，用这份存档把 localStorage 补回来（已有的键不动）。
+      try {
+        Object.keys(bundle).forEach(function (key) {
+          var value = bundle[key];
+          if (typeof value !== "string" || !value) return;
+          if (window.localStorage.getItem(key) === null) {
+            window.localStorage.setItem(key, value);
+          }
+        });
+      } catch (error) { /* 存储不可用就只影响本次会话 */ }
+    })();
+  </script>
+<script src="assets/data/rykad-parade-split.js?v=20261272"></script>
+<script src="assets/data/rykad-street-split.js?v=20261273"></script>
+<script src="assets/data/rykad-sewer-link.js?v=20261276"></script>
+<script src="assets/data/rykad-sewer-map.js?v=20261285"></script>
+<script src="assets/data/rykad-sewer-mobs.js?v=20261217drops1"></script>
+<script src="assets/data/rykad-banters.js?v=20261219bantermode1"></script>
+<script src="assets/data/ulfar-q2-map.js?v=20261217drops1"></script>
+<script src="assets/data/ch4-canteena-chorda.js?v=20261219ringname"></script>
+  <script src="assets/data/investigation-points.js?v=2026120301"></script>
+  <script src="assets/data/investigation-nodes.js?v=2026120631"></script>
+<script src="assets/data/traits.js?v=20261218ceremony3"></script>
+      <script src="text-editor.js?v=20261219pintext1"></script>
+  <script src="favorites.js?v=20261287"></script>
+  <script src="annotations.js?v=20261217markerfix"></script>
+  <script src="assets/data/equipment-origins.js?v=20261219ringname"></script>
+<script src="equipment-origins.js?v=20261214comm3"></script>
+  <script src="sidebar.js?v=20261287"></script>
+  <script src="assets/data/space-combats.js?v=20261317"></script>
+<script src="assets/data/space-battle-links.js?v=20261317"></script>
+<script src="assets/data/scene-routes.js?v=2026120603"></script>
+<script src="assets/data/footfall-sewers-ch4.js?v=20261219sewers5"></script>
+<script src="assets/data/nav-fixes.js?v=2026120731"></script>
+<script src="assets/data/commorragh-nav-dedup.js?v=20261208dd1"></script>
+<script src="assets/data/achievements.js?v=20261219ach34"></script>
+<script src="assets/data/achievement-pins.js?v=20261219trophy28"></script>
+<script src="achievement-trophies.js?v=20261219pins1181"></script>
+<script src="location.js?v=20261219dlc4nav"></script>
+  <script src="story-tree.js?v=20261220escfix1"></script>
+  <script src="merchants.js?v=20261211dupmerch"></script>
+  <script src="build-links.js?v=20261220escfix1"></script>
+  <script src="omnifish.js?v=20261220escfix1"></script>
+  <script src="assets/data/companion-starting-gear.js?v=20261217startgear1"></script>
+  <script src="app.js?v=20261220escfix1"></script>
+  <script src="save-manager.js?v=20261220escfix1"></script>
+  <script src="assets/data/romance/counters.js?v=20261213c1"></script>
+  <script src="save-counter-panel.js?v=20261220escfix1"></script>
+  <script src="trainer.js?v=20261220escfix1"></script>
+  <script src="batch-search.js?v=20261216fix1"></script>
+<script src="app-settings.js?v=20261220escfix1"></script>
+<script src="panel-i18n.js?v=20261219features"></script>
+  <script src="mod-manager.js?v=20261209mod1"></script>
+  <script src="export-save.js?v=20261220escfix1"></script>
+  <script src="portrait-crop.js?v=20261220escfix1"></script>
+  <script src="page-transition.js?v=20261312"></script>
+  <button class="shell-min" id="shellMin" type="button" aria-label="最小化" title="最小化" hidden>−</button>
+  <button class="shell-close" id="shellClose" type="button" aria-label="关闭" title="关闭" hidden>×</button>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

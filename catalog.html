@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <script src="assets/data/state-boot.js?v=20261219dbretry1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071115">
+  <title data-i18n="documentTitle">装备图鉴 · 行商浪人喵喵工具</title>
+  <script>
+    (function () {
+      try {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var raw = sessionStorage.getItem("koronus:page-turn");
+        if (!raw) return;
+        var flag = JSON.parse(raw);
+        if (!flag || Date.now() - Number(flag.at || 0) > 5000) return;
+        document.documentElement.dataset.navDirection = flag.direction === "back" ? "back" : "forward";
+        document.documentElement.classList.add("page-entering-armed");
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=20261216batch1">
+  <link rel="stylesheet" href="catalog.css?v=20261220modfilter1">
+  <link rel="stylesheet" href="transitions.css?v=20261220escfix1">
+</head>
+<body>
+  <div id="app" class="catalog-app">
+    <div class="catalog-top">
+    <header class="topbar">
+      <div class="brand">
+        <a class="map-return-link" href="index.html" title="返回星域地图">↩ 地图</a>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="topbar-sort">
+          <span class="sort-label" data-i18n="sortBy">排序</span>
+          <button class="sort-btn active" type="button" data-sort="default" data-i18n="sortDefault">默认</button>
+          <button class="sort-btn" type="button" data-sort="damage" data-i18n="sortDamage">期望伤害</button>
+          <button class="sort-btn" type="button" data-sort="rate" data-i18n="sortRate">射速</button>
+          <button class="sort-btn" type="button" data-sort="armor" data-i18n="sortArmor">护甲</button>
+        </div>
+
+        <select class="chapter-select" id="topChapter" aria-label="章节筛选"></select>
+        <select class="chapter-select dlc-select" id="topDlc" aria-label="DLC 筛选"></select>
+      </div>
+
+      <div class="topbar-right">
+        <label class="search-box" for="catalogSearch">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+          <input id="catalogSearch" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="搜索装备名称或描述…" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+
+        <div class="topbar-actions">
+          <button class="lang-toggle catalog-edit-trigger" id="catalogEditToggle" type="button" data-i18n="editEntry" aria-pressed="false">Mod 模式</button>
+          <button class="lang-toggle catalog-cart-trigger" id="catalogCartOpen" type="button" aria-label="装备购物车">购物车 <span class="cart-badge" id="catalogCartCount" hidden>0</span></button>
+          <button class="lang-toggle batch-search-trigger" id="batchSearchOpen" type="button" data-i18n="batchSearch" data-batch-search-open aria-label="装备批量检索">装备批量检索</button>
+          <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language">中 / EN</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="catalog-edit-bar" id="catalogEditBar" hidden>
+      <span class="ceb-dot" aria-hidden="true"></span>
+      <span class="ceb-hint" id="catalogEditHint">Mod 模式：点能力图标后的 + 添加攻击能力，点 × 移除；属性数值可直接修改（仅 Mod 模式生效）</span>
+      <span class="ceb-status" id="catalogEditStatus"></span>
+      <span class="ceb-result" id="catalogEditResult"></span>
+      <span class="ceb-actions">
+        <button type="button" class="ceb-btn ceb-filter" id="catalogEditFilter" aria-pressed="false">显示：全部装备</button>
+        <button type="button" class="ceb-btn" id="catalogEditReset">清空改动</button>
+        <button type="button" class="ceb-btn ceb-save" id="catalogEditSave">保存为 Mod</button>
+      </span>
+    </div>
+    </div>
+
+    <div class="content">
+      <aside class="catalog-sidebar" id="catalogSidebar" aria-label="装备分类">
+        <nav class="catalog-tree" id="catalogTree"></nav>
+        <div class="catalog-chapter-filter" id="chapterFilter"></div>
+        <div class="sidebar-resizer" id="catalogSidebarResizer" role="separator"
+             aria-orientation="vertical" aria-label="调整侧边栏宽度" tabindex="0"></div>
+      </aside>
+
+      <div class="catalog-main">
+        <section class="catalog-list-pane" id="catalogListPane" aria-label="装备列表">
+          <div id="catalogList"></div>
+          <div class="empty-state" id="emptyState" hidden data-i18n="noResults">没有匹配的装备</div>
+        </section>
+        <nav class="catalog-pager" id="catalogPager" aria-label="装备列表分页" hidden></nav>
+      </div>
+    </div>
+  </div>
+
+  <script src="custom-texts.js?v=20261220siren4"></script>
+<script src="assets/data/custom-texts-en.js?v=20261219ringname"></script>
+  <script src="assets/data/item-rarity.js"></script>
+  <script src="assets/data/item-details.js?v=20261219ringname"></script>
+  <script src="assets/data/item-damage-types.js?v=2026120340"></script>
+  <script src="assets/data/equipment-origins.js?v=20261219ringname"></script>
+  <script src="assets/data/equipment-map-sources.js?v=20261219ringname"></script>
+  <script src="assets/data/map-node-index.js?v=20261219ringname"></script>
+  <script src="assets/data/merchant-data.js?v=20261211dupmerch"></script>
+  <script src="assets/data/map-chapters.js?v=20261214comm3"></script>
+  <script src="assets/data/map-chapters-native.js?v=20261219ringname"></script>
+  <script src="assets/data/item-acquisitions.js?v=20261214seberian"></script>
+  <script src="assets/data/item-source-flags.js?v=2026120504"></script>
+  <script src="assets/data/item-colony-sources.js?v=2026120507"></script>
+  <script src="assets/data/equipment-catalog.js?v=20261220modfilter1"></script>
+  <script src="assets/data/item-name-overrides.js?v=202612232"></script>
+  <script src="assets/data/ability-icons.js?v=20261204d4"></script>
+  <script src="assets/data/weapon-abilities.js?v=20261218edit1"></script>
+  <script src="assets/data/glossary.js?v=20261214gloss1"></script>
+  <script src="assets/data/text-overrides.js?v=20261219ringname"></script>
+  <script src="assets/data/colonies.js?v=20261215rewards"></script>
+  <script src="assets/data/colony-development-events.js?v=20261215rewards"></script>
+  <script src="assets/data/colony-reward-details.js?v=20261215rewards"></script>
+  <script src="assets/data/traits.js?v=20261216fix1"></script>
+  <script src="text-editor.js?v=20261219ringname"></script>
+  <script src="sidebar.js?v=20261287"></script>
+  <script src="save-manager.js?v=20261220escfix1"></script>
+  <script src="catalog-cart.js?v=20261219api4"></script>
+  <script src="assets/data/item-restrictions.js?v=20261219mod1"></script>
+  <script src="catalog.js?v=20261220modfilter1"></script>
+  <script src="batch-search.js?v=20261216fix1"></script>
+  <script src="export-save.js?v=20261220escfix1"></script>
+  <script src="page-transition.js?v=20261312"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

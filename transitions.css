@@ -1,0 +1,247 @@
+/*
+ * Page-turn transitions shared by index.html / catalog.html / quests.html.
+ *
+ * The navigation fallback is deliberately CSS-class based: the outgoing page
+ * folds away, then page-transition.js navigates. The incoming page picks up
+ * the same direction from sessionStorage and unfolds in. This works in every
+ * browser (including file://), unlike cross-document View Transitions.
+ *
+ * Colony management is an in-page overlay and uses the colony-* classes below.
+ */
+
+:root {
+  --page-turn-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --page-turn-duration: 480ms;
+  --page-turn-angle: 12deg;
+  --page-turn-angle-neg: -12deg;
+  --page-turn-shift: 3.8%;
+  --page-turn-shift-neg: -3.8%;
+}
+
+#app {
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+
+/*
+ * The head boot script adds this before the destination paints, preventing a
+ * one-frame flash of the fully rendered page before page-transition.js runs.
+ */
+html.page-entering-armed #app:not(.page-entering) {
+  opacity: 0;
+  animation: page-armed-failsafe 1ms 3000ms forwards;
+}
+
+html[data-nav-direction="back"] #app {
+  transform-origin: right center;
+}
+
+html.page-transitioning,
+html.page-transitioning body {
+  overflow: hidden !important;
+}
+
+#app.page-leaving,
+#app.page-entering {
+  will-change: transform, opacity;
+}
+
+#app.page-leaving {
+  animation: page-leave-forward var(--page-turn-duration) var(--page-turn-ease) forwards;
+  pointer-events: none;
+}
+
+#app.page-entering {
+  animation: page-enter-forward var(--page-turn-duration) var(--page-turn-ease) both;
+}
+
+html[data-nav-direction="back"] #app.page-leaving {
+  animation-name: page-leave-back;
+}
+
+html[data-nav-direction="back"] #app.page-entering {
+  animation-name: page-enter-back;
+}
+
+/* A soft spine shadow sells the fold without drawing a fake paper texture. */
+html.page-transitioning body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.5), transparent 22%, transparent 78%, rgba(0, 0, 0, 0.34));
+  opacity: 0;
+  animation: page-spine-shade var(--page-turn-duration) ease both;
+}
+
+@keyframes page-leave-forward {
+  0% {
+    transform: perspective(1800px) rotateY(0deg) translateX(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(1800px) rotateY(var(--page-turn-angle-neg)) translateX(var(--page-turn-shift-neg)) scale(0.992);
+    opacity: 0.42;
+  }
+}
+
+@keyframes page-enter-forward {
+  0% {
+    transform: perspective(1800px) rotateY(var(--page-turn-angle)) translateX(var(--page-turn-shift)) scale(0.992);
+    opacity: 0.3;
+  }
+  100% {
+    transform: perspective(1800px) rotateY(0deg) translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes page-leave-back {
+  0% {
+    transform: perspective(1800px) rotateY(0deg) translateX(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(1800px) rotateY(var(--page-turn-angle)) translateX(var(--page-turn-shift)) scale(0.992);
+    opacity: 0.42;
+  }
+}
+
+@keyframes page-enter-back {
+  0% {
+    transform: perspective(1800px) rotateY(var(--page-turn-angle-neg)) translateX(var(--page-turn-shift-neg)) scale(0.992);
+    opacity: 0.3;
+  }
+  100% {
+    transform: perspective(1800px) rotateY(0deg) translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes page-spine-shade {
+  0% { opacity: 0; }
+  35% { opacity: 0.48; }
+  100% { opacity: 0; }
+}
+
+/* If page-transition.js fails to boot, reveal the page after three seconds. */
+@keyframes page-armed-failsafe {
+  to { opacity: 1; }
+}
+
+/* 成就助手整页复用殖民地的翻页动画（进场展开 / 退场翻走）。 */
+html #app.ach-app.page-entering {
+  animation: colony-panel-in 520ms var(--page-turn-ease) both;
+  transform-origin: left center;
+}
+
+html #app.ach-app.page-leaving {
+  animation: colony-panel-out 380ms var(--page-turn-ease) forwards;
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------
+ * Colony management overlay
+ * ---------------------------------------------------------------------- */
+
+.colony-view.colony-entering .colony-panel {
+  animation: colony-panel-in 520ms var(--page-turn-ease) both;
+  transform-origin: left center;
+}
+
+.colony-view.colony-entering .colony-backdrop {
+  animation: colony-backdrop-in 520ms ease both;
+}
+
+.colony-view.colony-leaving {
+  pointer-events: none;
+}
+
+.colony-view.colony-leaving .colony-panel {
+  animation: colony-panel-out 380ms var(--page-turn-ease) forwards;
+  transform-origin: left center;
+}
+
+.colony-view.colony-leaving .colony-backdrop {
+  animation: colony-backdrop-out 380ms ease forwards;
+}
+
+@keyframes colony-panel-in {
+  0% {
+    opacity: 0;
+    transform: perspective(1800px) rotateY(-8deg) translateX(2.4%) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1800px) rotateY(0deg) translateX(0) scale(1);
+  }
+}
+
+@keyframes colony-panel-out {
+  0% {
+    opacity: 1;
+    transform: perspective(1800px) rotateY(0deg) translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1800px) rotateY(-8deg) translateX(-2.4%) scale(0.985);
+  }
+}
+
+@keyframes colony-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes colony-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --page-turn-duration: 320ms;
+    --page-turn-angle: 7deg;
+    --page-turn-angle-neg: -7deg;
+    --page-turn-shift: 2.4%;
+    --page-turn-shift-neg: -2.4%;
+  }
+
+  .colony-view.colony-entering .colony-panel,
+  html #app.ach-app.page-entering {
+    animation-duration: 320ms;
+  }
+
+  .colony-view.colony-leaving .colony-panel,
+  html #app.ach-app.page-leaving {
+    animation-duration: 280ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --page-turn-duration: 1ms;
+    --page-turn-angle: 0deg;
+    --page-turn-angle-neg: 0deg;
+    --page-turn-shift: 0%;
+    --page-turn-shift-neg: 0%;
+  }
+
+  #app.page-leaving,
+  #app.page-entering,
+  #app.ach-app.page-entering,
+  #app.ach-app.page-leaving,
+  .colony-view.colony-entering .colony-panel,
+  .colony-view.colony-leaving .colony-panel,
+  .colony-view.colony-entering .colony-backdrop,
+  .colony-view.colony-leaving .colony-backdrop {
+    animation-duration: 1ms !important;
+  }
+
+  html.page-transitioning body::after {
+    display: none;
+  }
+}

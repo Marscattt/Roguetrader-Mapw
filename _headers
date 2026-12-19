@@ -1,0 +1,28 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# 地图 / 图标 / 品牌图是纯图片，按内容寻址（页面里带 ?v=<hash>），可以长缓存。
+/assets/map/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/icons/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/brand/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 数据脚本（assets/data/*.js）以前也被 /assets/* 的 immutable 命中，
+# 结果改完布局部署上去，浏览器一年内还在用旧副本：虚空舰列表“变回旧版本”、
+# 新加的地图卡片永远不出现。数据一律要求回源校验。
+/assets/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.css
+  Cache-Control: public, max-age=3600
+
+/*.js
+  Cache-Control: public, max-age=3600
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate

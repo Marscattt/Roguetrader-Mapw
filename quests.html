@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <script src="assets/data/state-boot.js?v=20261219dbretry1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071115">
+  <title data-i18n="documentTitle">任务日志 · 行商浪人喵喵工具</title>
+  <script>
+    (function () {
+      try {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var raw = sessionStorage.getItem("koronus:page-turn");
+        if (!raw) return;
+        var flag = JSON.parse(raw);
+        if (!flag || Date.now() - Number(flag.at || 0) > 5000) return;
+        document.documentElement.dataset.navDirection = flag.direction === "back" ? "back" : "forward";
+        document.documentElement.classList.add("page-entering-armed");
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="quests.css?v=202612017">
+  <link rel="stylesheet" href="transitions.css?v=20261220escfix1">
+</head>
+<body>
+  <div id="app" class="quest-app">
+    <!-- Top bar: brand + search + language -->
+    <header class="topbar">
+      <div class="brand">
+        <a class="map-return-link" href="index.html" title="返回星域地图">↩ 地图</a>
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 4 38 20 54 14 46 30 60 34 44 39 49 55 35 46 29 60 25 44 10 50 18 35 4 30 20 25 15 10 29 19Z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="32" cy="32" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M32 21v22M21 32h22" stroke="currentColor" stroke-width="1"/>
+        </svg>
+        <div>
+          <div class="eyebrow">ROGUE TRADER · QUEST JOURNAL</div>
+          <h1 data-i18n="title">任务日志</h1>
+        </div>
+      </div>
+
+      <label class="search-box" for="questSearch">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        <input id="questSearch" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="搜索任务名称、地点、描述…" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+
+      <div class="topbar-actions">
+        <span class="count-badge" id="visibleCount" title="matching quests">0</span>
+        <button class="lang-toggle" id="editTextButton" type="button" data-text-edit-toggle aria-label="编辑文本" title="编辑文本（F2）">✎</button>
+        <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language">中 / EN</button>
+      </div>
+    </header>
+
+    <!-- Body: filter sidebar | list | detail -->
+    <div class="content">
+      <aside class="filter-sidebar" id="filterSidebar" aria-label="Filters">
+        <div class="filter-block">
+          <div class="filter-title"><span data-i18n="category">任务类型</span></div>
+          <div class="filter-group vertical" id="categoryChecks"></div>
+        </div>
+        <div class="filter-block">
+          <div class="filter-title"><span data-i18n="group">章节</span></div>
+          <div class="filter-group vertical" id="groupFilters"></div>
+        </div>
+        <button class="reset-btn" id="resetBtn" type="button" data-i18n="reset">重置</button>
+        <div class="sidebar-resizer" id="questSidebarResizer" role="separator"
+             aria-orientation="vertical" aria-label="调整侧边栏宽度" tabindex="0"></div>
+      </aside>
+
+      <section class="list-pane" id="listPane" aria-label="Quest list">
+        <div id="questList"></div>
+        <div class="empty-state" id="emptyState" hidden data-i18n="noResults">没有匹配的任务</div>
+      </section>
+
+      <section class="detail-pane" id="detailPane" aria-label="Quest detail">
+        <article class="detail" id="detail" hidden></article>
+      </section>
+    </div>
+  </div>
+
+  <script src="custom-texts.js?v=20261220siren4"></script>
+<script src="assets/data/custom-texts-en.js?v=20261209en3"></script>
+  <script src="assets/data/koronus-story-tree.js"></script>
+  <script src="quests_data.js?v=20261209"></script>
+  <script src="resource-index.js?v=20261209"></script>
+  <script src="sidebar.js?v=20261287"></script>
+  <script src="quest-companion-chapters.js?v=202612014"></script>
+  <script src="quests.js?v=20261209en3"></script>
+  <script src="export-save.js?v=20261220escfix1"></script>
+  <script src="assets/data/text-overrides.js?v=20261297"></script>
+  <script src="text-editor.js?v=20261209en3"></script>
+  <script src="page-transition.js?v=20261312"></script>
+</body>
+</html>
+
+
+
+
+
+
+
