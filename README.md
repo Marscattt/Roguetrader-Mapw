@@ -24,6 +24,13 @@
 4. 游戏中修改（未完善）和存档修改。能修改主角和队友的主义、属性、画像、剧情计数，导航者洞察、利润因子、殖民地资源、采矿机、热熔炸药等，还能删除和重置已经完成的项目、发展事件。
 5. 自定义装备属性和攻击方式，自动保存为mod并应用至游戏。喜欢的武（热）器（熔）不够强？改它！添加进购物车，还能直接把装备放进存档。（未经详细测试，有问题请评论区报告）
 
+## 12.26 更新（0.86）
+
+修了一堆bug，重制了加点build的界面和功能
+
+- 度盘：https://pan.baidu.com/s/17lZfHdx8NgSleVQARL1GXA?pwd=WHRT
+- 夸克：https://pan.quark.cn/s/de023ee91245
+
 ## 下载
 
 最新版本见 [Releases](https://github.com/Marscattt/Roguetrader-Mapw/releases)。
