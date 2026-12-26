@@ -1,6 +1,8 @@
 {
-  "version": "0.7",
-  "notes": "",
-  "url": "https://github.com/Marscattt/Roguetrader-Mapw/releases/download/v0.7/RoguetraderMapw-v0.7.exe",
-  "page": "https://github.com/Marscattt/Roguetrader-Mapw/releases/tag/v0.7"
+  "version": "0.86",
+  "notes": "12.26更新：\n修了一堆bug，重制了加点build的界面和功能\n度盘：https://pan.baidu.com/s/17lZfHdx8NgSleVQARL1GXA?pwd=WHRT\n夸克：https://pan.quark.cn/s/de023ee91245",
+  "links": [
+    "https://pan.baidu.com/s/17lZfHdx8NgSleVQARL1GXA?pwd=WHRT",
+    "https://pan.quark.cn/s/de023ee91245"
+  ]
 }
