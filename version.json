@@ -1,8 +1,9 @@
 {
-  "version": "0.86",
-  "notes": "12.26更新：\n修了一堆bug，重制了加点build的界面和功能\n度盘：https://pan.baidu.com/s/17lZfHdx8NgSleVQARL1GXA?pwd=WHRT\n夸克：https://pan.quark.cn/s/de023ee91245",
+  "version": "0.88",
+  "notes": "12.28更新0.88：\n①装备图鉴-mod模式新增给装备添加其他装备特性的功能\n②殖民地新增了王朝编年史剧情文本\n③更新了一批地图备注和指引\n④修复了部分读档时闪退的问题\n⑤给实时同步新增了地图内检定点，会显示检定成功和失败的文本，不需要可到实时同步界面内关闭\n度盘：https://pan.baidu.com/s/17lZfHdx8NgSleVQARL1GXA?pwd=WHRT\n夸克：https://pan.quark.cn/s/de023ee91245\ngithub：https://github.com/Marscattt/Roguetrader-Mapw",
   "links": [
     "https://pan.baidu.com/s/17lZfHdx8NgSleVQARL1GXA?pwd=WHRT",
-    "https://pan.quark.cn/s/de023ee91245"
+    "https://pan.quark.cn/s/de023ee91245",
+    "https://github.com/Marscattt/Roguetrader-Mapw"
   ]
 }
